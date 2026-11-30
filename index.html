@@ -11,7 +11,7 @@
   <!-- Tela de entrada -->
   <section id="entrada">
     <div class="card">
-      <h1>Sala Simples</h1>
+      <div class="marca"><span class="marca-icone">◕</span><h1>Sala Simples</h1></div>
       <p class="sub">Chat, voz, tela e arquivos direto entre os navegadores. Nada é gravado.</p>
       <label>Seu nome
         <input id="nome" maxlength="20" placeholder="Como quer aparecer?">
@@ -27,11 +27,7 @@
   <!-- Aplicação -->
   <main id="app" hidden>
     <header>
-      <div>
-        <strong>Sala: <span id="sala-nome"></span></strong>
-        <span id="status" class="muted"></span>
-      </div>
-      <div id="pessoas" class="muted"></div>
+      <div class="marca"><span class="marca-icone">◕</span> <strong>Sala: <span id="sala-nome"></span></strong></div>
       <button id="btn-copiar" class="sec">Copiar link da sala</button>
     </header>
 
@@ -39,30 +35,11 @@
       <section id="palco">
         <div id="videos"></div>
         <div id="vazio" class="muted">Nenhuma tela ou câmera sendo transmitida. Use os botões abaixo para começar.</div>
-        <div id="controles">
-          <button id="btn-voz">🎤 Entrar no Voice chat</button>
-          <button id="btn-mudo" class="sec" disabled>Silenciar</button>
-          <label class="opcao" title="Marque se estiver de fones: desliga o cancelamento de eco, a voz fica mais natural e pode evitar que os outros sons baixem enquanto você fala. Sem fones, deixe desmarcado, senão o som do computador vaza para o microfone.">
-            <input type="checkbox" id="chk-fones"> Estou de fones
-          </label>
-          <button id="btn-camera">📷 Ligar câmera</button>
-          <button id="btn-trocar-cam" class="sec" hidden>🔄 Trocar câmera</button>
-          <select id="sel-qualidade-cam" title="Qualidade da câmera (muda ao vivo, sem precisar desligar)">
-            <option value="padrao" selected>Câmera: 720p 30 fps</option>
-            <option value="leve">Câmera: 480p 15 fps (mais leve)</option>
-            <option value="nitida">Câmera: 1080p 30 fps (mais banda)</option>
-          </select>
-          <button id="btn-tela">🖥️ Compartilhar tela</button>
-          <select id="sel-qualidade" title="Qualidade da transmissão de tela (escolha antes de compartilhar)">
-            <option value="equilibrada" selected>Tela: 1080p 60 fps</option>
-            <option value="fluida">Tela: 720p 60 fps (mais leve)</option>
-            <option value="nitida">Tela: 1080p 30 fps (melhor p/ texto)</option>
-          </select>
-        </div>
         <div id="audios"></div>
       </section>
 
       <aside id="chat">
+        <div class="chat-head"><span class="chat-icone">▣</span> Chat</div>
         <div id="mensagens"></div>
         <!-- Arquivo colado (Ctrl+V) ou escolhido, esperando o envio -->
         <div id="anexo-pendente" hidden>
@@ -79,6 +56,35 @@
         </form>
       </aside>
     </div>
+    <footer id="rodape">
+      <div id="conexao" data-estado="conectando">
+        <span class="status-dot"></span>
+        <div class="conexao-txt">
+          <strong id="status">Conectando...</strong>
+          <small id="pessoas"></small>
+        </div>
+      </div>
+      <div id="controles">
+        <button id="btn-voz">🎤 Entrar no Voice chat</button>
+        <button id="btn-mudo" class="sec" disabled>Silenciar</button>
+        <label class="opcao" title="Marque se estiver de fones: desliga o cancelamento de eco, a voz fica mais natural e pode evitar que os outros sons baixem enquanto você fala. Sem fones, deixe desmarcado, senão o som do computador vaza para o microfone.">
+          <input type="checkbox" id="chk-fones"> Estou de fones
+        </label>
+        <button id="btn-camera">📷 Ligar câmera</button>
+        <button id="btn-trocar-cam" class="sec" hidden>🔄 Trocar câmera</button>
+        <select id="sel-qualidade-cam" title="Qualidade da câmera (muda ao vivo, sem precisar desligar)">
+          <option value="padrao" selected>Câmera: 720p 30 fps</option>
+          <option value="leve">Câmera: 480p 15 fps (mais leve)</option>
+          <option value="nitida">Câmera: 1080p 30 fps (mais banda)</option>
+        </select>
+        <button id="btn-tela">🖥️ Compartilhar tela</button>
+        <select id="sel-qualidade" title="Qualidade da transmissão de tela (escolha antes de compartilhar)">
+          <option value="equilibrada" selected>Tela: 1080p 60 fps</option>
+          <option value="fluida">Tela: 720p 60 fps (mais leve)</option>
+          <option value="nitida">Tela: 1080p 30 fps (melhor p/ texto)</option>
+        </select>
+      </div>
+    </footer>
   </main>
 
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>

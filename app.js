@@ -90,6 +90,12 @@ const QUALIDADES_TELA = {
 
 const $ = (id) => document.getElementById(id);
 
+// Só visual: a bolinha de conexão muda de cor conforme o texto do status
+new MutationObserver(() => {
+  const t = $('status').textContent;
+  $('conexao').dataset.estado = /^Conectado/.test(t) ? 'ok' : /^(Erro|Sala cheia)/.test(t) ? 'erro' : 'conectando';
+}).observe($('status'), { childList: true, characterData: true, subtree: true });
+
 let peer = null;        // meu Peer
 let meuSlot = 0;
 let sala = '';
@@ -171,13 +177,27 @@ function sistema(texto) {
 
 function adicionarMensagem(autor, texto, propria, cor, emoji) {
   const d = document.createElement('div');
-  d.className = 'msg' + (propria ? ' propria' : '');
+  d.className = 'msg com-avatar' + (propria ? ' propria' : '');
+  // Avatar: emoji da pessoa sobre um fundo na cor dela
+  const av = document.createElement('div');
+  av.className = 'avatar';
+  av.textContent = emoji || autor.charAt(0).toUpperCase();
+  if (cor) av.style.setProperty('--cor', cor);
+  const corpo = document.createElement('div');
+  corpo.className = 'corpo';
+  const linha = document.createElement('div');
+  linha.className = 'nome-linha';
   const a = document.createElement('strong');
-  a.textContent = (emoji ? emoji + ' ' : '') + autor;
+  a.textContent = autor;
   if (cor) a.style.color = cor;
+  const hora = document.createElement('time');
+  hora.textContent = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  linha.append(a, hora);
   const t = document.createElement('span');
+  t.className = 'texto';
   t.textContent = texto; // textContent evita injeção de HTML
-  d.append(a, t);
+  corpo.append(linha, t);
+  d.append(av, corpo);
   $('mensagens').appendChild(d);
   rolarChat();
 }

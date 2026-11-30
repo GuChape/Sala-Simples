@@ -745,7 +745,9 @@ async function enviarArquivo(arquivo) {
     }
   }));
 
-  ui.t.textContent = 'Enviado: ' + arquivo.name + ' (' + formatarTamanho(arquivo.size) + ')';
+  // Com imagem/vídeo/áudio já visível no chat, a legenda "Enviado: ..." é desnecessária
+  if (previaPropria) ui.t.remove();
+  else ui.t.textContent = 'Enviado: ' + arquivo.name + ' (' + formatarTamanho(arquivo.size) + ')';
   ui.bar.remove();
 }
 

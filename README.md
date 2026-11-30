@@ -57,6 +57,7 @@ O arquivo é cortado em pedaços de 64 KB e enviado pelo canal de dados do WebRT
 
 - **Tamanho da sala:** até 6 pessoas. Como todos se conectam a todos, a voz e a tela consomem mais internet de quem transmite conforme a sala cresce. Funciona melhor com 2 a 4 pessoas.
 - **Arquivos:** quem envia precisa manter a aba aberta até o fim. Quem recebe guarda o arquivo na memória antes de baixar, então arquivos de vários GB podem travar computadores com pouca RAM. O app avisa no progresso quando o arquivo passa de 400 MB no celular ou de 2 GB no computador.
+- **Colar imagem:** copie uma imagem (print, foto, imagem de um site) e use **Ctrl+V** no chat. Ela aparece como anexo pendente acima do campo de texto; **Enter** envia, **✕** ou **Esc** remove. Texto colado continua normal.
 - **Redes restritivas:** em algumas redes (empresas, faculdades, certos 4G) a conexão direta pode falhar. A solução é configurar um servidor TURN (veja a seção abaixo).
 - **Dependência externa:** o servidor gratuito do PeerJS pode ficar instável ou indisponível ocasionalmente.
 

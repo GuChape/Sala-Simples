@@ -64,6 +64,12 @@
 
       <aside id="chat">
         <div id="mensagens"></div>
+        <!-- Arquivo colado (Ctrl+V) ou escolhido, esperando o envio -->
+        <div id="anexo-pendente" hidden>
+          <img id="anexo-img" alt="" hidden>
+          <div id="anexo-info"><strong id="anexo-nome"></strong><span id="anexo-tam" class="muted"></span></div>
+          <button type="button" id="anexo-cancelar" class="sec" title="Remover (Esc)">✕</button>
+        </div>
         <form id="form">
           <label class="anexo" title="Enviar arquivo">📎
             <input type="file" id="arquivo" hidden>

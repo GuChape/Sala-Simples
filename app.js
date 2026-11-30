@@ -453,8 +453,67 @@ function receberDados(conn, d) {
 
 /* -------------------------------- Chat -------------------------------- */
 
+// ---- Colar imagem (Ctrl+V) ----
+// A imagem colada fica numa pré-visualização acima do campo de texto. Enter ou "Enviar" manda;
+// ✕ ou Esc remove. Texto colado continua funcionando normalmente.
+let anexoPendente = null;
+let urlAnexo = null;
+
+function haDestinatarios() {
+  return [...pares.values()].some((p) => p.conn && p.conn.open);
+}
+
+// Imagens coladas chegam sempre como "image.png": dá um nome com data e hora
+function arquivoComNome(arquivo) {
+  const generico = !arquivo.name || /^image\.(png|jpe?g|gif|webp|bmp)$/i.test(arquivo.name);
+  if (!generico) return arquivo;
+  const ext = ((arquivo.type || 'image/png').split('/')[1] || 'png').replace('jpeg', 'jpg').replace('+xml', '');
+  const d = new Date();
+  const p = (n) => String(n).padStart(2, '0');
+  const nome = 'imagem-' + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds()) + '.' + ext;
+  return new File([arquivo], nome, { type: arquivo.type, lastModified: Date.now() });
+}
+
+function limparAnexo() {
+  anexoPendente = null;
+  if (urlAnexo) { URL.revokeObjectURL(urlAnexo); urlAnexo = null; }
+  $('anexo-img').removeAttribute('src');
+  $('anexo-pendente').hidden = true;
+}
+
+function prepararAnexo(arquivo) {
+  limparAnexo();
+  anexoPendente = arquivo;
+  $('anexo-nome').textContent = arquivo.name;
+  $('anexo-tam').textContent = formatarTamanho(arquivo.size) + ' · Enter para enviar, Esc para remover';
+  const imagem = (arquivo.type || '').startsWith('image/');
+  $('anexo-img').hidden = !imagem;
+  if (imagem) { urlAnexo = URL.createObjectURL(arquivo); $('anexo-img').src = urlAnexo; }
+  $('anexo-pendente').hidden = false;
+  $('texto').focus();
+}
+
+document.addEventListener('paste', (e) => {
+  if ($('app').hidden || !e.clipboardData) return;
+  const arquivos = [...e.clipboardData.files];
+  if (!arquivos.length) return;                              // só texto: o navegador cola normalmente
+  if (e.clipboardData.getData('text/plain').trim()) return;  // texto com imagem (ex.: Word, Excel): fica o texto
+  e.preventDefault();
+  prepararAnexo(arquivoComNome(arquivos[0]));
+  if (arquivos.length > 1) sistema('Só dá para colar um arquivo por vez: usei o primeiro.');
+});
+
+$('anexo-cancelar').addEventListener('click', limparAnexo);
+$('texto').addEventListener('keydown', (e) => { if (e.key === 'Escape' && anexoPendente) limparAnexo(); });
+
 $('form').addEventListener('submit', (e) => {
   e.preventDefault();
+  if (anexoPendente) {
+    if (!haDestinatarios()) { sistema('Ninguém na sala para receber o arquivo. Ele continua anexado.'); return; }
+    const arquivo = anexoPendente;
+    limparAnexo();
+    enviarArquivo(arquivo);
+  }
   const texto = $('texto').value.trim();
   if (!texto) return;
   adicionarMensagem(meuNome, texto, true, corDoSlot(meuSlot), meuEmoji);

@@ -278,6 +278,13 @@ figure:fullscreen .ampliar, figure:-webkit-full-screen .ampliar { top: 14px; rig
 }
 .msg.arquivo progress { width: 100%; accent-color: var(--azul); }
 .msg.arquivo a { color: #8ea1ff; }
+/* Mídia recebida: só um ícone pequeno de download (o nome do arquivo aparece ao passar o mouse) */
+.msg.arquivo a.baixar-icone {
+  align-self: flex-start; display: grid; place-items: center;
+  width: 30px; height: 30px; border-radius: 50%;
+  background: var(--painel2); color: var(--texto); text-decoration: none; font-size: 0.95rem;
+}
+.msg.arquivo a.baixar-icone:hover { background: var(--azul); }
 
 /* Pré-visualização de mídia no chat */
 .preview { display: flex; }

@@ -790,11 +790,18 @@ function finalizarRecepcao(par, d) {
   link.download = r.nome;
   link.textContent = 'Baixar ' + r.nome + ' (' + formatarTamanho(r.tamanho) + ') de ' + par.nome;
 
+  // Imagem, vídeo ou áudio: mostra no chat, com só um ícone pequeno de download logo abaixo
+  const previa = criarPreview(blob, r.nome, r.tipo);
+  if (previa) {
+    const legenda = link.textContent;
+    link.textContent = '⬇';
+    link.className = 'baixar-icone';
+    link.title = legenda;
+    link.setAttribute('aria-label', legenda);
+  }
+
   r.bar.remove();
   r.t.replaceWith(link);
-
-  // Imagem, vídeo ou áudio: mostra no chat, com o link de download logo abaixo
-  const previa = criarPreview(blob, r.nome, r.tipo);
   if (previa) r.el.insertBefore(previa, link);
 }
 

@@ -3,16 +3,34 @@
 const Sons = (() => {
   let ctx = null;
 
-  async function obterContexto() {
+  function criarContexto() {
     const Ctx = window.AudioContext || window.webkitAudioContext;
     if (!Ctx) return null;
-    if (!ctx || ctx.state === 'closed') {
-      ctx = new Ctx();
-    }
-    if (ctx.state === 'suspended') {
-      await ctx.resume();
-    }
+    if (!ctx || ctx.state === 'closed') ctx = new Ctx();
     return ctx;
+  }
+
+  // Firefox/Safari só deixam o áudio começar dentro de um gesto do usuário.
+  // Por isso o contexto é criado e liberado no primeiro clique/toque/tecla,
+  // antes de qualquer som ser pedido (ex.: depois do pop-up do microfone).
+  function liberarAudio() {
+    try {
+      const c = criarContexto();
+      if (c && c.state === 'suspended') c.resume().catch(() => {});
+    } catch (e) { /* ignora */ }
+  }
+  ['pointerdown', 'click', 'touchend', 'keydown'].forEach((ev) => {
+    window.addEventListener(ev, liberarAudio, { capture: true, passive: true });
+  });
+
+  async function obterContexto() {
+    const c = criarContexto();
+    if (!c) return null;
+    if (c.state === 'suspended') {
+      // Não espera para sempre: se o navegador não liberar, simplesmente não toca
+      await Promise.race([c.resume().catch(() => {}), new Promise((r) => setTimeout(r, 400))]);
+    }
+    return c.state === 'running' ? c : null;
   }
 
   function nota(c, freq, inicio, duracao, ganhoMax = 0.22, tipo = 'sine', corteFiltro = 2200) {

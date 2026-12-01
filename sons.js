@@ -112,3 +112,5 @@ const Sons = (() => {
 
   return { tocar };
 })();
+// "const" no topo de um script comum não cria window.Sons; o app.js checa window.Sons.
+window.Sons = Sons;

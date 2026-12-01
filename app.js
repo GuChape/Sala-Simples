@@ -430,6 +430,7 @@ function receberDados(conn, d) {
       par.naVoz = true;
       // Se eu também estou no Voice chat, mando minha voz para quem acabou de entrar
       if (micStream) {
+        if (window.Sons) Sons.tocar('parEntrouVoz');
         fecharChamadaDeSaida(par, 'voice'); // garante uma chamada nova
         chamar(par, 'voice');
       }
@@ -442,6 +443,7 @@ function receberDados(conn, d) {
       break;
     case 'voz-parou':
       par.naVoz = false;
+      if (micStream && window.Sons) Sons.tocar('parSaiuVoz');
       fecharChamadaDeSaida(par, 'voice');   // essa pessoa não está mais ouvindo
       fecharChamadaDeSaida(par, 'camera');  // câmera só vai para quem está no Voice chat
       fecharChamadaDeEntrada(par.id, 'voice');
@@ -790,14 +792,15 @@ function finalizarRecepcao(par, d) {
   link.download = r.nome;
   link.textContent = 'Baixar ' + r.nome + ' (' + formatarTamanho(r.tamanho) + ') de ' + par.nome;
 
-  // Imagem, vídeo ou áudio: mostra no chat, com só um ícone pequeno de download logo abaixo
+  // Imagem, vídeo ou áudio: mostra no chat, com seta de download mais larga ao lado direito
   const previa = criarPreview(blob, r.nome, r.tipo);
   if (previa) {
     const legenda = link.textContent;
-    link.textContent = '⬇';
+    link.innerHTML = '<svg width="24" height="20" viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v11"/><path d="M5 9l7 7 7-7"/><path d="M3 18h18"/></svg>';
     link.className = 'baixar-icone';
     link.title = legenda;
     link.setAttribute('aria-label', legenda);
+    r.el.classList.add('com-midia');
   }
 
   r.bar.remove();
@@ -1132,8 +1135,10 @@ async function ligarCamera() {
   pares.forEach((par) => { if (par.naVoz) chamar(par, 'camera'); });
   transmitir({ t: 'cam-ligou' });
   mostrarMidia('eu', 'camera', cameraStream);
-  $('btn-camera').textContent = '📷 Desligar câmera';
-  $('btn-camera').classList.add('ativo');
+  if (window.Sons) Sons.tocar('camOn');
+  $('btn-camera').title = 'Desligar câmera';
+  $('btn-camera').setAttribute('aria-label', 'Desligar câmera');
+  $('grupo-cam').classList.add('ativo-vermelho');
   atualizarBotaoTrocar();
   atualizarPessoas();
 }
@@ -1204,25 +1209,31 @@ function pararCamera() {
   pares.forEach((par) => fecharChamadaDeSaida(par, 'camera'));
   transmitir({ t: 'cam-parou' });
   removerMidia('eu', 'camera');
-  $('btn-camera').textContent = '📷 Ligar câmera';
-  $('btn-camera').classList.remove('ativo');
+  if (window.Sons) Sons.tocar('camOff');
+  $('btn-camera').title = 'Ligar câmera';
+  $('btn-camera').setAttribute('aria-label', 'Ligar câmera');
+  $('grupo-cam').classList.remove('ativo-vermelho');
   atualizarPessoas();
 }
 
 $('btn-camera').addEventListener('click', () => (cameraStream ? pararCamera() : ligarCamera()));
 
 // Trocar a qualidade com a câmera ligada: ajusta a captura e o envio de cada destinatário
-$('sel-qualidade-cam').addEventListener('change', async (e) => {
-  qualidadeCamera = e.target.value;
-  const q = QUALIDADES_CAMERA[qualidadeCamera];
-  if (!cameraStream) return;
-  const faixa = cameraStream.getVideoTracks()[0];
-  try {
-    await faixa.applyConstraints({ width: { ideal: q.largura }, height: { ideal: q.altura }, frameRate: { ideal: q.fps, max: q.fps } });
-  } catch (err) {
-    console.warn('Não foi possível mudar a captura da câmera; o envio foi limitado mesmo assim.', err);
-  }
-  pares.forEach((par) => { if (par.saida.camera) aplicarQualidadeVideo(par.saida.camera, q); });
+document.querySelectorAll('input[name="qualidade-cam"]').forEach((radio) => {
+  radio.addEventListener('change', async (e) => {
+    if (!e.target.checked) return;
+    qualidadeCamera = e.target.value;
+    fecharPopovers();
+    const q = QUALIDADES_CAMERA[qualidadeCamera];
+    if (!cameraStream) return;
+    const faixa = cameraStream.getVideoTracks()[0];
+    try {
+      await faixa.applyConstraints({ width: { ideal: q.largura }, height: { ideal: q.altura }, frameRate: { ideal: q.fps, max: q.fps } });
+    } catch (err) {
+      console.warn('Não foi possível mudar a captura da câmera; o envio foi limitado mesmo assim.', err);
+    }
+    pares.forEach((par) => { if (par.saida.camera) aplicarQualidadeVideo(par.saida.camera, q); });
+  });
 });
 
 /* ---- Voz ---- */
@@ -1254,9 +1265,14 @@ async function entrarNoVoiceChat() {
   // avisa com "voz-entrou" e recebe a minha chamada nesse momento.
   pares.forEach((par) => { if (par.naVoz) { chamar(par, 'voice'); chamar(par, 'camera'); } });
   transmitir({ t: 'voz-entrou' });
-  $('btn-voz').textContent = '📴 Sair do Voice chat';
-  $('btn-voz').classList.add('ativo');
+  if (window.Sons) Sons.tocar('vozEntrar');
+  $('btn-voz').title = 'Sair do Voice chat';
+  $('btn-voz').setAttribute('aria-label', 'Sair do Voice chat');
+  $('grupo-voz').classList.add('ativo-vermelho');
   $('btn-mudo').disabled = false;
+  $('btn-mudo').classList.remove('ativo');
+  $('icone-mudo-on').hidden = false;
+  $('icone-mudo-off').hidden = true;
   atualizarPessoas();
   sistema('Você entrou no Voice chat.');
 }
@@ -1274,10 +1290,16 @@ function sairDoVoiceChat() {
     .filter((chave) => chave.endsWith('-camera'))
     .forEach((chave) => fecharChamadaDeEntrada(chave.slice(0, -'-camera'.length), 'camera'));
   transmitir({ t: 'voz-parou' });
-  $('btn-voz').textContent = '🎤 Entrar no Voice chat';
-  $('btn-voz').classList.remove('ativo');
+  if (window.Sons) Sons.tocar('vozSair');
+  $('btn-voz').title = 'Entrar no Voice chat';
+  $('btn-voz').setAttribute('aria-label', 'Entrar no Voice chat');
+  $('grupo-voz').classList.remove('ativo-vermelho');
   $('btn-mudo').disabled = true;
-  $('btn-mudo').textContent = 'Silenciar';
+  $('btn-mudo').classList.remove('ativo');
+  $('btn-mudo').title = 'Silenciar microfone';
+  $('btn-mudo').setAttribute('aria-label', 'Silenciar microfone');
+  $('icone-mudo-on').hidden = false;
+  $('icone-mudo-off').hidden = true;
   atualizarPessoas();
   sistema('Você saiu do Voice chat.');
 }
@@ -1298,7 +1320,12 @@ $('btn-mudo').addEventListener('click', () => {
   if (!micStream) return;
   const faixa = micStream.getAudioTracks()[0];
   faixa.enabled = !faixa.enabled;
-  $('btn-mudo').textContent = faixa.enabled ? 'Silenciar' : 'Reativar microfone';
+  if (window.Sons) Sons.tocar(faixa.enabled ? 'desmutar' : 'mutar');
+  $('btn-mudo').classList.toggle('ativo', !faixa.enabled);
+  $('btn-mudo').title = faixa.enabled ? 'Silenciar microfone' : 'Reativar microfone';
+  $('btn-mudo').setAttribute('aria-label', faixa.enabled ? 'Silenciar microfone' : 'Reativar microfone');
+  $('icone-mudo-on').hidden = !faixa.enabled;
+  $('icone-mudo-off').hidden = faixa.enabled;
 });
 
 /* ---- Cancelamento de eco da transmissão ---- */
@@ -1423,7 +1450,8 @@ async function compartilharTela() {
     return;
   }
   iniciandoTela = true;
-  qualidadeTela = $('sel-qualidade').value;
+  const radioTela = document.querySelector('input[name="qualidade-tela"]:checked');
+  qualidadeTela = radioTela ? radioTela.value : 'equilibrada';
   const q = QUALIDADES_TELA[qualidadeTela];
 
   // O contexto de áudio do cancelador precisa nascer no clique; o resto carrega em paralelo
@@ -1497,6 +1525,7 @@ async function compartilharTela() {
     }
 
     pares.forEach((par) => chamar(par, 'screen'));
+    if (window.Sons) Sons.tocar('telaOn');
 
     // Prévia local
     const fig = document.createElement('figure');
@@ -1516,9 +1545,10 @@ async function compartilharTela() {
     $('videos').appendChild(fig);
     atualizarPalcoVazio();
 
-    $('btn-tela').textContent = '⏹️ Parar de compartilhar';
-    $('btn-tela').classList.add('ativo');
-    $('sel-qualidade').disabled = true; // a qualidade vale a partir do início da transmissão
+    $('btn-tela').title = 'Parar de compartilhar';
+    $('btn-tela').setAttribute('aria-label', 'Parar de compartilhar');
+    $('grupo-tela').classList.add('ativo-azul');
+    document.querySelectorAll('input[name="qualidade-tela"]').forEach((r) => { r.disabled = true; });
   } finally {
     iniciandoTela = false;
   }
@@ -1536,16 +1566,17 @@ function pararTela() {
     par.saida.screen = null;
   });
   transmitir({ t: 'tela-parou' });
+  if (window.Sons) Sons.tocar('telaOff');
   removerMidia('eu', 'screen');
-  $('btn-tela').textContent = '🖥️ Compartilhar tela';
-  $('btn-tela').classList.remove('ativo');
-  $('sel-qualidade').disabled = false;
+  $('btn-tela').title = 'Compartilhar tela';
+  $('btn-tela').setAttribute('aria-label', 'Compartilhar tela');
+  $('grupo-tela').classList.remove('ativo-azul');
+  document.querySelectorAll('input[name="qualidade-tela"]').forEach((r) => { r.disabled = false; });
 }
 
 $('btn-tela').addEventListener('click', () => (telaStream ? pararTela() : compartilharTela()));
 if (!podeCompartilharTela()) {
-  $('btn-tela').hidden = true;
-  $('sel-qualidade').hidden = true;
+  $('grupo-tela').hidden = true;
 }
 
 /* ------------------------------ Tela inicial ------------------------------ */
@@ -1582,4 +1613,39 @@ window.addEventListener('pagehide', () => {
 });
 
 $('btn-trocar-cam').addEventListener('click', trocarCamera);
-if (!podeCamera()) $('btn-camera').hidden = true; // navegador sem câmera: esconde o botão
+if (!podeCamera()) $('grupo-cam').hidden = true; // navegador sem câmera: esconde o botão
+
+
+/* -------------------- Abinhas (popovers) dos controles -------------------- */
+
+function fecharPopovers() {
+  document.querySelectorAll('.ctrl-popover').forEach((p) => { p.hidden = true; });
+  document.querySelectorAll('.ctrl-btn-arrow').forEach((b) => b.setAttribute('aria-expanded', 'false'));
+}
+
+document.querySelectorAll('.ctrl-btn-arrow').forEach((btn) => {
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const id = btn.dataset.popover;
+    const pop = $(id);
+    const estavaAberto = !pop.hidden;
+    fecharPopovers();
+    if (!estavaAberto) {
+      pop.hidden = false;
+      btn.setAttribute('aria-expanded', 'true');
+    }
+  });
+});
+
+document.querySelectorAll('.ctrl-popover').forEach((pop) => {
+  pop.addEventListener('click', (e) => e.stopPropagation());
+});
+
+document.querySelectorAll('input[name="qualidade-tela"]').forEach((radio) => {
+  radio.addEventListener('change', () => fecharPopovers());
+});
+
+document.addEventListener('click', fecharPopovers);
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') fecharPopovers();
+});

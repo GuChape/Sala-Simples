@@ -56,6 +56,7 @@
         </form>
       </aside>
     </div>
+
     <footer id="rodape">
       <div id="conexao" data-estado="conectando">
         <span class="status-dot"></span>
@@ -64,30 +65,113 @@
           <small id="pessoas"></small>
         </div>
       </div>
+
       <div id="controles">
-        <button id="btn-voz">🎤 Entrar no Voice chat</button>
-        <button id="btn-mudo" class="sec" disabled>Silenciar</button>
-        <label class="opcao" title="Marque se estiver de fones: desliga o cancelamento de eco, a voz fica mais natural e pode evitar que os outros sons baixem enquanto você fala. Sem fones, deixe desmarcado, senão o som do computador vaza para o microfone.">
-          <input type="checkbox" id="chk-fones"> Estou de fones
-        </label>
-        <button id="btn-camera">📷 Ligar câmera</button>
-        <button id="btn-trocar-cam" class="sec" hidden>🔄 Trocar câmera</button>
-        <select id="sel-qualidade-cam" title="Qualidade da câmera (muda ao vivo, sem precisar desligar)">
-          <option value="padrao" selected>Câmera: 720p 30 fps</option>
-          <option value="leve">Câmera: 480p 15 fps (mais leve)</option>
-          <option value="nitida">Câmera: 1080p 30 fps (mais banda)</option>
-        </select>
-        <button id="btn-tela">🖥️ Compartilhar tela</button>
-        <select id="sel-qualidade" title="Qualidade da transmissão de tela (escolha antes de compartilhar)">
-          <option value="equilibrada" selected>Tela: 1080p 60 fps</option>
-          <option value="fluida">Tela: 720p 60 fps (mais leve)</option>
-          <option value="nitida">Tela: 1080p 30 fps (melhor p/ texto)</option>
-        </select>
+        <!-- Botão dividido: Voice chat + aba "Estou de fones" -->
+        <div class="ctrl-split" id="grupo-voz">
+          <button type="button" id="btn-voz" class="ctrl-btn-main" title="Entrar no Voice chat" aria-label="Entrar no Voice chat">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56a.977.977 0 0 0-1.01.24l-1.57 1.97c-2.83-1.35-5.48-3.9-6.89-6.83l1.95-1.66c.27-.28.35-.67.24-1.02-.37-1.11-.56-2.3-.56-3.53 0-.54-.45-.99-.99-.99H4.19C3.65 3 3 3.24 3 3.99 3 13.28 10.73 21 20.01 21c.71 0 .99-.63.99-1.18v-3.45c0-.54-.45-.99-.99-.99z"/>
+            </svg>
+          </button>
+          <button type="button" class="ctrl-btn-arrow" data-popover="pop-voz" title="Opções de áudio" aria-label="Opções de áudio" aria-expanded="false">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 15 12 9 18 15"></polyline>
+            </svg>
+          </button>
+          <div class="ctrl-popover" id="pop-voz" hidden>
+            <div class="popover-titulo">Opções de voz</div>
+            <label class="popover-check" title="Marque se estiver de fones: desliga o cancelamento de eco, a voz fica mais natural e pode evitar que os outros sons baixem enquanto você fala. Sem fones, deixe desmarcado, senão o som do computador vaza para o microfone.">
+              <input type="checkbox" id="chk-fones">
+              <span>
+                <strong>🎧 Estou de fones</strong>
+                <small>Desativa cancelamento de eco</small>
+              </span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Botão de silenciar microfone -->
+        <button type="button" id="btn-mudo" class="ctrl-circle" disabled title="Silenciar microfone" aria-label="Silenciar microfone">
+          <svg id="icone-mudo-on" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/>
+          </svg>
+          <svg id="icone-mudo-off" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" hidden>
+            <path d="M19 11h-1.7c0 .74-.16 1.43-.43 2.05l1.23 1.23c.56-.98.9-2.09.9-3.28zm-4.02.17c0-.06.02-.11.02-.17V5c0-1.66-1.34-3-3-3S9 3.34 9 5v.18l5.98 5.99zM4.27 3L3 4.27l6.01 6.01V11c0 1.66 1.33 3 2.99 3 .22 0 .44-.03.65-.08l1.66 1.66c-.71.33-1.5.52-2.31.52-2.76 0-5.3-2.1-5.3-5.1H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c.91-.13 1.77-.45 2.54-.9L19.73 21 21 19.73 4.27 3z"/>
+          </svg>
+        </button>
+
+        <!-- Botão dividido: Câmera + aba de qualidade -->
+        <div class="ctrl-split" id="grupo-cam">
+          <button type="button" id="btn-camera" class="ctrl-btn-main" title="Ligar câmera" aria-label="Ligar câmera">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11l-4 4z"/>
+            </svg>
+          </button>
+          <button type="button" class="ctrl-btn-arrow" data-popover="pop-cam" title="Qualidade da câmera" aria-label="Qualidade da câmera" aria-expanded="false">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 15 12 9 18 15"></polyline>
+            </svg>
+          </button>
+          <div class="ctrl-popover" id="pop-cam" hidden>
+            <div class="popover-titulo">Qualidade da câmera</div>
+            <label class="popover-radio">
+              <input type="radio" name="qualidade-cam" value="padrao" checked>
+              <span>720p · 30 fps <small>(padrão)</small></span>
+            </label>
+            <label class="popover-radio">
+              <input type="radio" name="qualidade-cam" value="leve">
+              <span>480p · 15 fps <small>(mais leve)</small></span>
+            </label>
+            <label class="popover-radio">
+              <input type="radio" name="qualidade-cam" value="nitida">
+              <span>1080p · 30 fps <small>(mais banda)</small></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Botão de trocar câmera (aparece no celular ou com múltiplas câmeras) -->
+        <button type="button" id="btn-trocar-cam" class="ctrl-circle" hidden title="Trocar câmera" aria-label="Trocar câmera">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 11A8.1 8.1 0 0 0 4.5 9M4 5v4h4"/>
+            <path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4"/>
+          </svg>
+        </button>
+
+        <!-- Botão dividido: Compartilhar tela + aba de qualidade -->
+        <div class="ctrl-split" id="grupo-tela">
+          <button type="button" id="btn-tela" class="ctrl-btn-main" title="Compartilhar tela" aria-label="Compartilhar tela">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h7v2H8v2h8v-2h-2v-2h7c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 14H3V5h18v12zM8 15l3.5-4.5 2.5 3.01L16.5 10l3.5 5H8z"/>
+            </svg>
+          </button>
+          <button type="button" class="ctrl-btn-arrow" data-popover="pop-tela" title="Qualidade da tela" aria-label="Qualidade da tela" aria-expanded="false">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 15 12 9 18 15"></polyline>
+            </svg>
+          </button>
+          <div class="ctrl-popover" id="pop-tela" hidden>
+            <div class="popover-titulo">Qualidade da transmissão</div>
+            <label class="popover-radio">
+              <input type="radio" name="qualidade-tela" value="equilibrada" checked>
+              <span>1080p · 60 fps <small>(equilibrada)</small></span>
+            </label>
+            <label class="popover-radio">
+              <input type="radio" name="qualidade-tela" value="fluida">
+              <span>720p · 60 fps <small>(mais leve)</small></span>
+            </label>
+            <label class="popover-radio">
+              <input type="radio" name="qualidade-tela" value="nitida">
+              <span>1080p · 30 fps <small>(melhor p/ texto)</small></span>
+            </label>
+          </div>
+        </div>
       </div>
     </footer>
   </main>
 
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script src="sons.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

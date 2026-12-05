@@ -43,7 +43,13 @@
       </section>
 
       <aside id="chat">
-        <div class="chat-head"><span class="chat-icone">▣</span> Chat</div>
+        <div class="chat-head">
+          <span class="chat-icone">▣</span> <span class="chat-titulo">Chat</span>
+          <button type="button" id="btn-som-chat" class="chat-som" title="Som de mensagens: ligado (clique para desligar)" aria-label="Desligar som de mensagens" aria-pressed="true">
+            <svg id="icone-som-on" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
+            <svg id="icone-som-off" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" hidden><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68c-.6.14-1.15.37-1.65.67L18 14.17V16zM3.27 3L2 4.27l3.27 3.27C6.1 8.6 6 9.8 6 11v5l-2 2v1h14.73l1 1L21 18.73 3.27 3z"/></svg>
+          </button>
+        </div>
         <div id="mensagens"></div>
         <!-- Arquivo colado (Ctrl+V) ou escolhido, esperando o envio -->
         <div id="anexo-pendente" hidden>
@@ -56,6 +62,10 @@
             <input type="file" id="arquivo" hidden>
           </label>
           <input id="texto" autocomplete="off" placeholder="Digite uma mensagem...">
+          <button type="button" id="btn-emoji" class="chat-emoji" title="Emojis" aria-label="Emojis" aria-expanded="false">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm3.5-10c.83 0 1.5-.67 1.5-1.5S16.33 7 15.5 7 14 7.67 14 8.5s.67 1.5 1.5 1.5zm-7 0C9.33 10 10 9.33 10 8.5S9.33 7 8.5 7 7 7.67 7 8.5 7.67 10 8.5 10zm3.5 7.5c2.33 0 4.31-1.46 5.11-3.5H6.89c.8 2.04 2.78 3.5 5.11 3.5z"/></svg>
+          </button>
+          <div class="ctrl-popover" id="pop-emoji" hidden></div>
           <button type="submit">Enviar</button>
         </form>
       </aside>

@@ -405,6 +405,73 @@ function removerPar(id) {
   atualizarPessoas();
 }
 
+/* ---- Sons de aviso: alguém entrou na sala / chegou algo no chat ---- */
+let somMensagens = true;
+try { somMensagens = localStorage.getItem('salasimples-som-chat') !== 'off'; } catch (e) { /* sem armazenamento: fica ligado */ }
+let ultimoSomMsg = 0;
+let ultimoSomEntrada = 0;
+
+function tocarMensagem() {
+  const agora = Date.now();
+  if (!somMensagens || agora - ultimoSomMsg < 300 || !window.Sons) return;
+  ultimoSomMsg = agora;
+  Sons.tocar('mensagem');
+}
+function tocarEntrouSala() {
+  const agora = Date.now();
+  if (agora - ultimoSomEntrada < 800 || !window.Sons) return; // várias pessoas de uma vez: um toque só
+  ultimoSomEntrada = agora;
+  Sons.tocar('entrouSala');
+}
+function atualizarBotaoSomChat() {
+  const b = $('btn-som-chat');
+  const txt = somMensagens ? 'Som de mensagens: ligado (clique para desligar)' : 'Som de mensagens: desligado (clique para ligar)';
+  b.title = txt;
+  b.setAttribute('aria-label', somMensagens ? 'Desligar som de mensagens' : 'Ligar som de mensagens');
+  b.setAttribute('aria-pressed', String(somMensagens));
+  b.classList.toggle('desligado', !somMensagens);
+  $('icone-som-on').hidden = !somMensagens;
+  $('icone-som-off').hidden = somMensagens;
+}
+$('btn-som-chat').addEventListener('click', () => {
+  somMensagens = !somMensagens;
+  try { localStorage.setItem('salasimples-som-chat', somMensagens ? 'on' : 'off'); } catch (e) { /* ignora */ }
+  atualizarBotaoSomChat();
+  if (somMensagens) tocarMensagem(); // amostra
+});
+atualizarBotaoSomChat();
+
+/* ---- Seletor de emojis do chat ---- */
+const EMOJIS_CHAT = ['😀','😂','🤣','😊','😍','😘','😎','🤔','😅','😭','😮','😴','🥳','😡','🙄','😬',
+  '👍','👎','👏','🙌','🙏','💪','👀','🤝','✌️','👋','🤞','🫡','❤️','💔','🔥','✨',
+  '🎉','🎮','🎧','🎵','☕','🍕','🍺','⚽','💯','✅','❌','⚠️','😱','🤯','🥲','😇'];
+(function montarEmojis() {
+  const pop = $('pop-emoji');
+  EMOJIS_CHAT.forEach((em) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'emoji-opcao';
+    b.textContent = em;
+    b.addEventListener('click', () => {
+      const campo = $('texto');
+      const ini = campo.selectionStart ?? campo.value.length;
+      const fim = campo.selectionEnd ?? campo.value.length;
+      campo.value = campo.value.slice(0, ini) + em + campo.value.slice(fim);
+      const pos = ini + em.length;
+      campo.focus();
+      try { campo.setSelectionRange(pos, pos); } catch (e) { /* ignora */ }
+    });
+    pop.appendChild(b);
+  });
+  $('btn-emoji').addEventListener('click', (e) => {
+    e.stopPropagation();
+    const estavaAberto = !pop.hidden;
+    fecharPopovers();
+    pop.hidden = estavaAberto;
+    $('btn-emoji').setAttribute('aria-expanded', String(!estavaAberto));
+  });
+})();
+
 function receberDados(conn, d) {
   const par = pares.get(conn.peer);
   if (!par || !d) return;
@@ -420,11 +487,13 @@ function receberDados(conn, d) {
       if (!par.anunciado) {
         par.anunciado = true;
         sistema(par.nome + ' entrou na sala.');
+        tocarEntrouSala();
       }
       atualizarPessoas();
       break;
     case 'msg':
       adicionarMensagem(par.nome, d.texto, false, par.cor, par.emoji);
+      tocarMensagem();
       break;
     case 'voz-entrou':
       par.naVoz = true;
@@ -803,6 +872,7 @@ function finalizarRecepcao(par, d) {
     r.el.classList.add('com-midia');
   }
 
+  tocarMensagem(); // arquivo recebido também avisa
   r.bar.remove();
   r.t.replaceWith(link);
   if (previa) r.el.insertBefore(previa, link);
@@ -1621,6 +1691,7 @@ if (!podeCamera()) $('grupo-cam').hidden = true; // navegador sem câmera: escon
 function fecharPopovers() {
   document.querySelectorAll('.ctrl-popover').forEach((p) => { p.hidden = true; });
   document.querySelectorAll('.ctrl-btn-arrow').forEach((b) => b.setAttribute('aria-expanded', 'false'));
+  $('btn-emoji').setAttribute('aria-expanded', 'false');
 }
 
 document.querySelectorAll('.ctrl-btn-arrow').forEach((btn) => {

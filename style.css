@@ -428,6 +428,21 @@ figure:fullscreen .ampliar, figure:-webkit-full-screen .ampliar { top: 14px; rig
   font-size: 1.15rem; font-weight: 700;
 }
 .chat-icone { color: #9b82ff; }
+.chat-titulo { flex: 1; }
+.chat-som, .chat-emoji {
+  display: grid; place-items: center; flex: none;
+  width: 38px; height: 38px; padding: 0; border-radius: 50%;
+  background: transparent; color: var(--muted);
+}
+.chat-som:hover:not(:disabled), .chat-emoji:hover:not(:disabled) { background: rgba(255, 255, 255, 0.08); color: var(--texto); }
+.chat-som.desligado { color: var(--vermelho); }
+#pop-emoji {
+  left: auto; right: 0; transform: none; bottom: calc(100% + 10px);
+  width: 304px; max-width: calc(100vw - 24px);
+  display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px;
+}
+.emoji-opcao { padding: 0; height: 34px; border-radius: 8px; background: transparent; font-size: 1.25rem; line-height: 1; }
+.emoji-opcao:hover:not(:disabled) { background: rgba(255, 255, 255, 0.12); }
 #mensagens { flex: 1; overflow-y: auto; padding: 20px 22px 10px; display: flex; flex-direction: column; gap: 20px; }
 .msg { word-break: break-word; font-size: 0.95rem; line-height: 1.45; }
 .msg.com-avatar { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 12px; align-items: start; }
@@ -521,7 +536,7 @@ figure:fullscreen .ampliar, figure:-webkit-full-screen .ampliar { top: 14px; rig
 #form {
   display: flex; align-items: center; gap: 10px;
   margin: 0 17px 18px; padding: 0 10px 0 6px;
-  height: 58px; flex: none;
+  height: 58px; flex: none; position: relative;
   border-radius: 16px; background: var(--campo);
 }
 #form input[type="text"], #form input:not([type]) { flex: 1; background: transparent; border: 0; padding: 0 4px; height: 100%; }

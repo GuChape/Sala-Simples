@@ -42,8 +42,8 @@ const TURN_USUARIO = '';  // "Username" mostrado ao criar a credencial
 const TURN_SENHA = '';    // "Password" (use o botão Reveal para ver)
 //
 // FORMA B (painel antigo, com API Key): preencha estes dois.
-const TURN_APP = '';      // nome do seu app, o "nome" de nome.metered.live
-const TURN_API_KEY = '';  // sua API Key do Metered
+const TURN_APP = 'salasimples';      // nome do seu app, o "nome" de nome.metered.live
+const TURN_API_KEY = 'f7ded7b9ad053c93f48d95975678493475f0';  // sua API Key do Metered
 let temTurn = false;
 
 async function carregarServidoresIce() {

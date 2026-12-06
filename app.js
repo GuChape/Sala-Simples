@@ -36,8 +36,8 @@ const CONFIG_PEER = {
 // 1. Crie uma conta em https://dashboard.metered.ca/signup?tool=turnserver
 // 2. Preencha os dois campos abaixo (o README explica onde achar cada um).
 // Deixe vazio para usar só a conexão direta.
-const TURN_APP = '';      // nome do seu app, o "nome" de nome.metered.live
-const TURN_API_KEY = '';  // sua API Key do Metered
+const TURN_APP = 'salasimples';      // nome do seu app, o "nome" de nome.metered.live
+const TURN_API_KEY = 'f7ded7b9ad053c93f48d95975678493475f0';  // sua API Key do Metered
 let temTurn = false;
 
 async function carregarServidoresIce() {

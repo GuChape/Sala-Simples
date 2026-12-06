@@ -51,6 +51,12 @@
           </button>
         </div>
         <div id="mensagens"></div>
+        <!-- Resposta em andamento (botão "Responder" de uma mensagem) -->
+        <div id="resposta-pendente" hidden>
+          <span class="resp-seta" aria-hidden="true">↩</span>
+          <div id="resposta-info"><span>Respondendo a <strong id="resposta-nome"></strong></span><small id="resposta-texto"></small></div>
+          <button type="button" id="resposta-cancelar" class="sec" title="Cancelar resposta (Esc)" aria-label="Cancelar resposta">✕</button>
+        </div>
         <!-- Arquivo colado (Ctrl+V) ou escolhido, esperando o envio -->
         <div id="anexo-pendente" hidden>
           <img id="anexo-img" alt="" hidden>

@@ -36,11 +36,29 @@ const CONFIG_PEER = {
 // 1. Crie uma conta em https://dashboard.metered.ca/signup?tool=turnserver
 // 2. Preencha os dois campos abaixo (o README explica onde achar cada um).
 // Deixe vazio para usar só a conexão direta.
-const TURN_APP = 'salasimples';      // nome do seu app, o "nome" de nome.metered.live
-const TURN_API_KEY = 'f7ded7b9ad053c93f48d95975678493475f0';  // sua API Key do Metered
+//
+// FORMA A (painel novo do Metered, "Credentials"): cole o Username e a Password.
+const TURN_USUARIO = '';  // "Username" mostrado ao criar a credencial
+const TURN_SENHA = '';    // "Password" (use o botão Reveal para ver)
+//
+// FORMA B (painel antigo, com API Key): preencha estes dois.
+const TURN_APP = '';      // nome do seu app, o "nome" de nome.metered.live
+const TURN_API_KEY = '';  // sua API Key do Metered
 let temTurn = false;
 
 async function carregarServidoresIce() {
+  if (TURN_USUARIO && TURN_SENHA) {
+    const base = 'global.relay.metered.ca';
+    CONFIG_PEER.config.iceServers = CONFIG_PEER.config.iceServers.concat([
+      { urls: 'stun:stun.relay.metered.ca:80' },
+      { urls: 'turn:' + base + ':80', username: TURN_USUARIO, credential: TURN_SENHA },
+      { urls: 'turn:' + base + ':80?transport=tcp', username: TURN_USUARIO, credential: TURN_SENHA },
+      { urls: 'turn:' + base + ':443', username: TURN_USUARIO, credential: TURN_SENHA },
+      { urls: 'turns:' + base + ':443?transport=tcp', username: TURN_USUARIO, credential: TURN_SENHA }
+    ]);
+    temTurn = true;
+    return;
+  }
   if (!TURN_APP || !TURN_API_KEY) return;
   try {
     const ctrl = new AbortController();
@@ -175,9 +193,68 @@ function sistema(texto) {
   rolarChat();
 }
 
-function adicionarMensagem(autor, texto, propria, cor, emoji) {
+/* ---- Responder mensagens (estilo Discord) ---- */
+let respondendoA = null; // { id, autor, texto } da mensagem que estou respondendo
+const novoIdMsg = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const resumo = (t, n) => (t.length > n ? t.slice(0, n - 1) + '…' : t);
+const acharMensagem = (id) => (id ? document.querySelector('.msg[data-mid="' + CSS.escape(id) + '"]') : null);
+
+function definirResposta(r) {
+  respondendoA = r;
+  $('resposta-pendente').hidden = !r;
+  if (r) {
+    $('resposta-nome').textContent = r.autor;
+    $('resposta-texto').textContent = resumo(r.texto, 90);
+    $('texto').focus();
+  }
+}
+$('resposta-cancelar').addEventListener('click', () => { definirResposta(null); $('texto').focus(); });
+
+function irParaMensagem(id) {
+  const alvo = acharMensagem(id);
+  if (!alvo) return;
+  alvo.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  alvo.classList.remove('piscar');
+  void alvo.offsetWidth; // reinicia a animação
+  alvo.classList.add('piscar');
+  setTimeout(() => alvo.classList.remove('piscar'), 1800);
+}
+
+// extra = { id, resp: { id, autor, texto } }
+function adicionarMensagem(autor, texto, propria, cor, emoji, extra) {
+  extra = extra || {};
   const d = document.createElement('div');
   d.className = 'msg com-avatar' + (propria ? ' propria' : '');
+  if (extra.id) d.dataset.mid = extra.id;
+  // Quem está respondendo a ESTA pessoa (eu) deixa a mensagem destacada
+  const resp = extra.resp;
+  if (resp) {
+    const original = acharMensagem(resp.id);
+    const ref = document.createElement('div');
+    ref.className = 'resposta-ref';
+    const nomeRef = original ? original.dataset.autor : resp.autor;
+    const textoRef = original ? original.dataset.texto : resp.texto;
+    const mini = document.createElement('span');
+    mini.className = 'ref-emoji';
+    mini.textContent = original ? original.dataset.emoji : '💬';
+    const n = document.createElement('strong');
+    n.textContent = '@' + (nomeRef || 'alguém');
+    const t = document.createElement('span');
+    t.className = 'ref-texto';
+    t.textContent = textoRef || 'Mensagem original indisponível';
+    ref.append(mini, n, t);
+    if (original) {
+      ref.tabIndex = 0;
+      ref.title = 'Ir para a mensagem';
+      ref.addEventListener('click', () => irParaMensagem(resp.id));
+      ref.addEventListener('keydown', (e) => { if (e.key === 'Enter') irParaMensagem(resp.id); });
+      if (original.classList.contains('propria') && !propria) d.classList.add('mencao');
+    }
+    d.appendChild(ref);
+  }
+  d.dataset.autor = autor;
+  d.dataset.texto = resumo(texto, 120);
+  d.dataset.emoji = emoji || autor.charAt(0).toUpperCase();
   // Avatar: emoji da pessoa sobre um fundo na cor dela
   const av = document.createElement('div');
   av.className = 'avatar';
@@ -198,6 +275,19 @@ function adicionarMensagem(autor, texto, propria, cor, emoji) {
   t.textContent = texto; // textContent evita injeção de HTML
   corpo.append(linha, t);
   d.append(av, corpo);
+  if (extra.id) {
+    const acoes = document.createElement('div');
+    acoes.className = 'msg-acoes';
+    const bt = document.createElement('button');
+    bt.type = 'button';
+    bt.className = 'msg-responder';
+    bt.title = 'Responder';
+    bt.setAttribute('aria-label', 'Responder a ' + autor);
+    bt.textContent = '↩';
+    bt.addEventListener('click', () => definirResposta({ id: extra.id, autor, texto }));
+    acoes.appendChild(bt);
+    d.appendChild(acoes);
+  }
   $('mensagens').appendChild(d);
   rolarChat();
 }
@@ -492,7 +582,14 @@ function receberDados(conn, d) {
       atualizarPessoas();
       break;
     case 'msg':
-      adicionarMensagem(par.nome, d.texto, false, par.cor, par.emoji);
+      {
+        // Dados de fora são tratados como texto e com tamanho limitado
+        const id = typeof d.id === 'string' ? d.id.slice(0, 40) : '';
+        const r = d.resp && typeof d.resp === 'object' && typeof d.resp.id === 'string'
+          ? { id: d.resp.id.slice(0, 40), autor: String(d.resp.autor || '').slice(0, 30), texto: String(d.resp.texto || '').slice(0, 120) }
+          : null;
+        adicionarMensagem(par.nome, String(d.texto), false, par.cor, par.emoji, { id, resp: r });
+      }
       tocarMensagem();
       break;
     case 'voz-entrou':
@@ -595,7 +692,11 @@ document.addEventListener('paste', (e) => {
 });
 
 $('anexo-cancelar').addEventListener('click', limparAnexo);
-$('texto').addEventListener('keydown', (e) => { if (e.key === 'Escape' && anexoPendente) limparAnexo(); });
+$('texto').addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  if (anexoPendente) limparAnexo();
+  else if (respondendoA) definirResposta(null);
+});
 
 $('form').addEventListener('submit', (e) => {
   e.preventDefault();
@@ -607,8 +708,11 @@ $('form').addEventListener('submit', (e) => {
   }
   const texto = $('texto').value.trim();
   if (!texto) return;
-  adicionarMensagem(meuNome, texto, true, corDoSlot(meuSlot), meuEmoji);
-  transmitir({ t: 'msg', texto });
+  const id = novoIdMsg();
+  const resp = respondendoA ? { id: respondendoA.id, autor: respondendoA.autor, texto: resumo(respondendoA.texto, 120) } : null;
+  adicionarMensagem(meuNome, texto, true, corDoSlot(meuSlot), meuEmoji, { id, resp });
+  transmitir({ t: 'msg', texto, id, resp });
+  definirResposta(null);
   $('texto').value = '';
 });
 
@@ -1205,6 +1309,8 @@ async function ligarCamera() {
   pares.forEach((par) => { if (par.naVoz) chamar(par, 'camera'); });
   transmitir({ t: 'cam-ligou' });
   mostrarMidia('eu', 'camera', cameraStream);
+  facingAtual = cameraStream.getVideoTracks()[0].getSettings().facingMode === 'environment' ? 'environment' : 'user';
+  { const f = document.querySelector('figure[data-chave="eu-camera"]'); if (f) f.classList.toggle('espelho', facingAtual === 'user'); }
   if (window.Sons) Sons.tocar('camOn');
   $('btn-camera').title = 'Desligar câmera';
   $('btn-camera').setAttribute('aria-label', 'Desligar câmera');
@@ -1229,30 +1335,64 @@ let facingAtual = 'user';
 // Troca de câmera: no computador com várias câmeras cicla o dispositivo; no celular alterna frontal/traseira.
 // A nova faixa entra no lugar da antiga em cada conexão, sem refazer a chamada.
 async function trocarCamera() {
-  if (!cameraStream) return;
+  if (!cameraStream || trocandoCamera) return;
+  trocandoCamera = true;
+  $('btn-trocar-cam').disabled = true;
+  try {
+    await trocarCameraInterno();
+  } finally {
+    trocandoCamera = false;
+    $('btn-trocar-cam').disabled = false;
+  }
+}
+let trocandoCamera = false;
+
+// Celular: alterna entre câmera frontal e traseira. Computador com mais de uma câmera: passa para a próxima.
+async function trocarCameraInterno() {
   const q = QUALIDADES_CAMERA[qualidadeCamera];
   const antiga = cameraStream;
+  const celular = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
+  let cams = [];
+  try { cams = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'videoinput'); } catch (e) { /* segue com facingMode */ }
+  const lado = antiga.getVideoTracks()[0].getSettings().facingMode || facingAtual;
+  const proximoLado = lado === 'environment' ? 'user' : 'environment';
+
+  const abrir = (video) => navigator.mediaDevices.getUserMedia({ video, audio: false });
+  const abrirLado = async (alvo) => {
+    try { return await abrir({ ...restricoesCamera(q), facingMode: { exact: alvo } }); }
+    catch (e) { return await abrir({ ...restricoesCamera(q), facingMode: { ideal: alvo } }); }
+  };
+
   let novo = null;
-  try {
-    const cams = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'videoinput');
-    const atual = antiga.getVideoTracks()[0].getSettings().deviceId;
-    if (cams.length > 1) {
-      const i = cams.findIndex((d) => d.deviceId === atual);
-      const prox = cams[(i + 1) % cams.length];
-      novo = await navigator.mediaDevices.getUserMedia({ video: { ...restricoesCamera(q), deviceId: { exact: prox.deviceId } }, audio: false });
-    } else {
-      facingAtual = facingAtual === 'user' ? 'environment' : 'user';
-      novo = await navigator.mediaDevices.getUserMedia({ video: { ...restricoesCamera(q), facingMode: { ideal: facingAtual } }, audio: false });
+  let erro = null;
+  if (celular || cams.length <= 1) {
+    // Muitos celulares Android só deixam uma câmera aberta por vez: libera a atual antes de abrir a outra
+    antiga.getTracks().forEach((t) => t.stop());
+    try { novo = await abrirLado(proximoLado); }
+    catch (e) {
+      erro = e;
+      try { novo = await abrirLado(lado); } catch (e2) { novo = null; } // volta para a câmera anterior
     }
-  } catch (e) {
-    sistema('Não foi possível trocar de câmera. ' + explicarErroCamera(e));
+  } else {
+    const atual = antiga.getVideoTracks()[0].getSettings().deviceId;
+    const i = cams.findIndex((d) => d.deviceId === atual);
+    const prox = cams[(i + 1) % cams.length];
+    try { novo = await abrir({ ...restricoesCamera(q), deviceId: { exact: prox.deviceId } }); }
+    catch (e) { erro = e; }
+    if (novo) antiga.getTracks().forEach((t) => t.stop());
+  }
+
+  if (erro) sistema('Não foi possível trocar de câmera. ' + explicarErroCamera(erro));
+  if (!novo) {
+    // Sem nenhuma câmera disponível (a antiga já foi liberada): desliga em vez de ficar travado
+    if (antiga.getTracks().every((t) => t.readyState === 'ended')) pararCamera();
     return;
   }
 
   const faixa = novo.getVideoTracks()[0];
   faixa.addEventListener('ended', pararCamera);
   cameraStream = novo;
-  antiga.getTracks().forEach((t) => t.stop()); // libera a câmera antiga
+  facingAtual = faixa.getSettings().facingMode === 'environment' ? 'environment' : (celular && !faixa.getSettings().facingMode ? proximoLado : 'user');
 
   // Troca a faixa em cada envio; se a conexão ainda não tem o envio, refaz a chamada
   pares.forEach((par) => {

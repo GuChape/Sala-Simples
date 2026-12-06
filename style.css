@@ -570,3 +570,45 @@ figure:fullscreen .ampliar, figure:-webkit-full-screen .ampliar { top: 14px; rig
 @media (pointer: coarse) {
   button, select { min-height: 44px; }
 }
+
+/* ---- Responder mensagens ---- */
+.msg.com-avatar { position: relative; padding: 4px 8px; margin: -4px -8px; border-radius: 10px; }
+.msg.com-avatar:hover { background: rgba(255, 255, 255, 0.035); }
+.msg.mencao { background: rgba(250, 166, 26, 0.1); box-shadow: inset 3px 0 0 #faa61a; }
+.msg.mencao:hover { background: rgba(250, 166, 26, 0.15); }
+.msg.piscar { animation: piscar 1.8s ease-out; }
+@keyframes piscar { 0%, 35% { background: rgba(88, 101, 242, 0.35); } 100% { background: transparent; } }
+.resposta-ref {
+  grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; min-width: 0;
+  margin: 0 0 2px 22px; padding-left: 20px; position: relative;
+  font-size: 0.8rem; color: var(--muted); cursor: pointer;
+}
+.resposta-ref::before {
+  content: ""; position: absolute; left: 0; top: 50%; width: 16px; height: 10px;
+  border-left: 2px solid #4a4c5a; border-top: 2px solid #4a4c5a; border-top-left-radius: 8px;
+}
+.resposta-ref .ref-emoji { font-size: 0.95rem; flex: none; }
+.resposta-ref strong { color: #c4c7d6; font-weight: 600; flex: none; }
+.resposta-ref .ref-texto { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.resposta-ref:hover .ref-texto { color: var(--texto); }
+.msg-acoes {
+  position: absolute; top: -14px; right: 10px; display: none;
+  background: var(--painel2); border: 1px solid var(--borda); border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+.msg.com-avatar:hover .msg-acoes, .msg-acoes:focus-within { display: flex; }
+.msg-responder { background: transparent; color: var(--muted); padding: 3px 10px; border-radius: 8px; font-size: 1.05rem; line-height: 1.2; }
+.msg-responder:hover:not(:disabled) { background: rgba(255, 255, 255, 0.1); color: var(--texto); }
+@media (pointer: coarse) {
+  /* sem mouse: o botão fica sempre visível, pequeno, no canto da mensagem */
+  .msg-acoes { display: flex; top: 2px; right: 6px; background: transparent; border: 0; box-shadow: none; opacity: 0.55; }
+  .msg-responder { min-height: 0; padding: 2px 8px; }
+}
+#resposta-pendente {
+  display: flex; align-items: center; gap: 10px; margin: 0 17px 6px; padding: 8px 12px;
+  border-radius: 12px; background: var(--bg); border-left: 3px solid var(--azul);
+}
+.resp-seta { color: var(--azul); font-size: 1.1rem; }
+#resposta-info { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 0.85rem; }
+#resposta-info small { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#resposta-pendente button { width: 34px; height: 34px; padding: 0; min-height: 0; }

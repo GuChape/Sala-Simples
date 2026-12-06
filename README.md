@@ -67,7 +67,7 @@ Quando duas pessoas estão em redes diferentes (por exemplo, o celular em 4G/5G 
 
 1. Crie uma conta grátis em https://dashboard.metered.ca/signup?tool=turnserver
 2. No painel, anote o **nome do seu app** (o endereço fica `nome.metered.live`) e a **API Key**.
-3. No `app.js`, preencha `TURN_APP` com o nome do app e `TURN_API_KEY` com a chave. Envie para o GitHub e atualize o site (Ctrl+F5).
+3. No `app.js`, no painel novo do Metered (Credentials) preencha `TURN_USUARIO` e `TURN_SENHA`; no painel antigo, `TURN_APP` e `TURN_API_KEY`. Envie para o GitHub e atualize o site (Ctrl+F5).
 4. Confira: no topo da sala deve aparecer **Conectado · TURN ativo**. Se aparecer "sem TURN", os campos estão vazios ou incorretos.
 
 A chave fica visível no código público do site. Para uso entre amigos isso é aceitável, mas qualquer pessoa poderia gastar a sua cota gratuita; se isso acontecer, gere uma chave nova no painel.

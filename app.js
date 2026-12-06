@@ -266,7 +266,7 @@ function abrirPeer(ordem, indice) {
   p.on('open', () => {
     peer = p;
     meuSlot = slot;
-    $('status').textContent = 'Conectado' + (temTurn ? ' · TURN ativo' : ' · sem TURN');
+    $('status').textContent = 'Conectado';
     atualizarPessoas();
     if (!avisouEntrada) { avisouEntrada = true; sistema('Você entrou na sala.'); }
 
@@ -279,7 +279,7 @@ function abrirPeer(ordem, indice) {
         const tentar = () => {
           if (p.destroyed) return;
           if (p.disconnected) p.reconnect();
-          else if ($('status').textContent === 'Reconectando...') $('status').textContent = 'Conectado' + (temTurn ? ' · TURN ativo' : ' · sem TURN');
+          else if ($('status').textContent === 'Reconectando...') $('status').textContent = 'Conectado';
           // se ainda não voltou, tenta de novo em 5 s
           if (p.disconnected) setTimeout(tentar, 5000);
         };
